@@ -15,6 +15,7 @@ export default defineConfig({
             enabled: true,
             runs: 200,
           },
+          viaIR: true,
         },
       },
     },
@@ -33,6 +34,13 @@ export default defineConfig({
       chainType: "l1",
       url: configVariable("SEPOLIA_RPC_URL"),
       accounts: [configVariable("SEPOLIA_PRIVATE_KEY")],
+    },
+    // Kaia 테스트넷 (Kairos, chainId 1001)
+    kairos: {
+      type: "http",
+      chainType: "l1",
+      url: "https://public-en-kairos.node.kaia.io",
+      accounts: [configVariable("KAIROS_PRIVATE_KEY")],
     },
   },
 });
