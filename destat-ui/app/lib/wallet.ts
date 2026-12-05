@@ -1,14 +1,17 @@
 import { createModal } from "@rabby-wallet/rabbykit";
-import { createConfig, http } from "@wagmi/core";
-import { hardhat } from "@wagmi/core/chains";
+import { createConfig, http } from "wagmi";
+import { kairos } from "wagmi/chains";
 
 // wallet connector kits: rainbowkit, appkit, rabbykit ...
-// 로컬 hardhat 노드(31337)에 연결
+// Kaia 테스트넷(Kairos, chainId 1001)에 연결
+export const TARGET_CHAIN = kairos;
+
 export const config = createConfig({
-  chains: [hardhat],
+  chains: [kairos],
   transports: {
-    [hardhat.id]: http(),
+    [kairos.id]: http(),
   },
+  ssr: true,
 });
 
 export const rabbykit = createModal({
