@@ -51,3 +51,30 @@ export function weeklyTrend(chart: ChartData[]) {
       : 0;
   return { value: `${diff >= 0 ? "+" : ""}${diff}%`, up: diff >= 0, thisWeek };
 }
+
+// Cron 이 매일 쌓는 진행중/종료 설문 수 (created_at 순)
+export async function fetchDailyLiveSurveys(): Promise<
+  { created_at: string; count: number; archived_count: number }[]
+> {
+  const { data, error } = await supabase()
+    .from("daily_live_survey")
+    .select("count, archived_count, created_at")
+    .order("created_at", { ascending: true });
+  if (error) {
+    console.error(error);
+    return [];
+  }
+  return data as { created_at: string; count: number; archived_count: number }[];
+}
+
+// 하루에 여러 행이 있으면 마지막 값 사용 (스냅샷이므로 합산하지 않음)
+export function toSnapshotChart(
+  rows: { created_at: string; value: number }[],
+): ChartData[] {
+  const byDay = new Map<string, number>();
+  for (const r of rows) {
+    const day = DateTime.fromISO(r.created_at).toISODate();
+    if (day) byDay.set(day, r.value);
+  }
+  return [...byDay].map(([date, data]) => ({ date, data }));
+}

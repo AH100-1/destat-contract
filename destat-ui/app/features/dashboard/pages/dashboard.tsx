@@ -3,23 +3,35 @@ import type { Route } from "./+types/dashboard";
 import { Button } from "~/components/ui/button";
 import TrendCard from "../components/trend-card";
 import TrendChart from "../components/trend-chart";
-import { countVisit, DAYS, fetchDailyVisitors, toDailyChart, weeklyTrend } from "../query";
+import {
+  countVisit,
+  fetchDailyLiveSurveys,
+  fetchDailyVisitors,
+  toDailyChart,
+  toSnapshotChart,
+  weeklyTrend,
+} from "../query";
 import SurveyGrid from "~/features/survey/components/survey-grid";
 import { fetchAllSurveys } from "~/features/survey/lib/onchain";
 import { fetchAnswerRows, fetchSurveyRows } from "~/features/survey/lib/offchain";
 
 // [Number] Live Surveys / Finished Surveys / Total Responses / Visitors
-// [Graph]  일별 생성 설문 / 일별 응답
+// [Graph]  일별 Live Surveys / Archived Surveys (Supabase Cron 이 매일 자정 집계)
 
 // SPA mode (ssr: false) => clientLoader
 export async function clientLoader() {
   await countVisit();
-  const [surveys, rows, answers, visitors] = await Promise.all([
+  const [surveys, rows, answers, visitors, daily] = await Promise.all([
     fetchAllSurveys(),
     fetchSurveyRows(),
     fetchAnswerRows(),
     fetchDailyVisitors(),
+    fetchDailyLiveSurveys(),
   ]);
+  const liveChart = toSnapshotChart(daily.map((d) => ({ created_at: d.created_at, value: d.count })));
+  const archivedChart = toSnapshotChart(
+    daily.map((d) => ({ created_at: d.created_at, value: d.archived_count })),
+  );
 
   const surveyChart = toDailyChart([...rows.values()].map((r) => ({ date: r.created_at })));
   const answerChart = toDailyChart(answers.map((a) => ({ date: a.created_at })));
@@ -29,8 +41,8 @@ export async function clientLoader() {
     live: surveys.filter((s) => !s.finished).length,
     finished: surveys.filter((s) => s.finished).length,
     responses: surveys.reduce((acc, s) => acc + s.answerCount, 0),
-    surveyChart,
-    answerChart,
+    liveChart,
+    archivedChart,
     surveyTrend: weeklyTrend(surveyChart),
     answerTrend: weeklyTrend(answerChart),
     visitorTrend: weeklyTrend(visitorChart),
@@ -87,14 +99,14 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <TrendChart
-          title="Created Surveys"
-          description={`Daily created survey count (last ${DAYS} days)`}
-          chartData={d.surveyChart}
+          title="Live Surveys"
+          description="Daily live survey count (collected every midnight)"
+          chartData={d.liveChart}
         />
         <TrendChart
-          title="Responses"
-          description={`Daily submitted response count (last ${DAYS} days)`}
-          chartData={d.answerChart}
+          title="Archived Surveys"
+          description="Daily archived survey count (collected every midnight)"
+          chartData={d.archivedChart}
         />
       </div>
 
