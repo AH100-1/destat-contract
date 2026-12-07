@@ -12,12 +12,14 @@ import {
 import type { OnchainSurvey } from "../lib/onchain";
 import type { SurveyRow } from "../lib/offchain";
 
+type CardMeta = Pick<SurveyRow, "image" | "view"> | { image: string | null; view: number | null };
+
 export default function SurveyCard({
   survey,
   row,
 }: {
   survey: OnchainSurvey;
-  row?: SurveyRow;
+  row?: CardMeta;
 }) {
   const to = survey.finished
     ? `/survey/${survey.address}/result`

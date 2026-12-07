@@ -36,6 +36,34 @@
       "when": 1796655113503,
       "tag": "0004_daily_visitor_rpc",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796670804383,
+      "tag": "0005_daily_live_survey",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796670804707,
+      "tag": "0006_collect_live_survey_cron",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796670999834,
+      "tag": "0007_images_bucket_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796671110286,
+      "tag": "0008_all_survey_overview",
+      "breakpoints": true
     }
   ]
 }

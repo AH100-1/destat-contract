@@ -1,10 +1,11 @@
 import type { Route } from "./+types/all-survey";
 import SurveyGrid from "../components/survey-grid";
 import { fetchAllSurveys } from "../lib/onchain";
-import { fetchSurveyRows } from "../lib/offchain";
+import { fetchSurveyOverview } from "../lib/offchain";
 
 export async function clientLoader() {
-  const [surveys, rows] = await Promise.all([fetchAllSurveys(), fetchSurveyRows()]);
+  // 온체인(설문 목록/응답 수) + 오프체인 뷰(all_survey_overview: 이미지, 조회수)
+  const [surveys, rows] = await Promise.all([fetchAllSurveys(), fetchSurveyOverview()]);
   return { surveys, rows };
 }
 

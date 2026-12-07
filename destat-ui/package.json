@@ -8,7 +8,8 @@
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "typegen": "npx -y supabase@2.98.2 gen types typescript --project-id patgnynohcvujgjltwmx --schema public > database.types.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

@@ -1,5 +1,7 @@
 import type { OnchainSurvey } from "../lib/onchain";
 import type { SurveyRow } from "../lib/offchain";
+
+type CardMeta = Pick<SurveyRow, "image" | "view"> | { image: string | null; view: number | null };
 import SurveyCard from "./survey-card";
 
 export default function SurveyGrid({
@@ -8,7 +10,7 @@ export default function SurveyGrid({
   empty = "No surveys yet.",
 }: {
   surveys: OnchainSurvey[];
-  rows?: Map<string, SurveyRow>;
+  rows?: Map<string, CardMeta>;
   empty?: string;
 }) {
   if (surveys.length === 0) {

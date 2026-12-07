@@ -1,22 +1,14 @@
 import { supabase } from "~/postgres/supaclient";
 
-export interface SurveyRow {
-  id: string;
-  title: string;
-  description: string;
-  target_number: number;
-  reward_amount: number;
-  questions: unknown;
-  owner: string;
-  image: string | null;
-  view: number;
-  created_at: string;
-}
+import type { Database } from "../../../../database.types";
+
+// npm run typegen 으로 생성한 Supabase 타입
+export type SurveyRow = Database["public"]["Tables"]["survey"]["Row"];
+export type SurveyOverview = Database["public"]["Views"]["all_survey_overview"]["Row"];
+export type SurveyInsert = Database["public"]["Tables"]["survey"]["Insert"];
 
 // Survey 컨트랙트 배포 후 메타데이터 저장
-export async function saveSurvey(
-  row: Omit<SurveyRow, "view" | "created_at" | "image"> & { image?: string | null },
-) {
+export async function saveSurvey(row: SurveyInsert) {
   const { error } = await supabase()
     .from("survey")
     .insert({ ...row, id: row.id.toLowerCase() });
@@ -28,7 +20,7 @@ export async function uploadImage(surveyAddress: string, file: File) {
   const ext = file.name.split(".").pop()?.toLowerCase() || "png";
   const path = `${surveyAddress.toLowerCase()}.${ext}`;
   const storage = supabase().storage.from("images");
-  const { data, error } = await storage.upload(path, file, { upsert: true, contentType: file.type });
+  const { data, error } = await storage.upload(path, file, { contentType: file.type });
   if (error) throw error;
   return storage.getPublicUrl(data.path).data.publicUrl;
 }
@@ -56,7 +48,7 @@ export async function fetchSurveyRows(): Promise<Map<string, SurveyRow>> {
     console.error(error);
     return new Map();
   }
-  return new Map((data as SurveyRow[]).map((r) => [r.id.toLowerCase(), r]));
+  return new Map(data.map((r) => [r.id.toLowerCase(), r]));
 }
 
 export async function increaseView(id: string) {
@@ -66,14 +58,7 @@ export async function increaseView(id: string) {
   if (error) console.error(error);
 }
 
-export interface AnswerRow {
-  id: number;
-  survey_id: string;
-  respondent: string;
-  answers: number[];
-  tx_hash: string | null;
-  created_at: string;
-}
+export type AnswerRow = Database["public"]["Tables"]["answer"]["Row"];
 
 export async function fetchAnswerRows(): Promise<AnswerRow[]> {
   const { data, error } = await supabase()
@@ -84,5 +69,15 @@ export async function fetchAnswerRows(): Promise<AnswerRow[]> {
     console.error(error);
     return [];
   }
-  return data as AnswerRow[];
+  return data;
+}
+
+// all_survey_overview 뷰 (메타데이터 + DB 응답 수), 주소(소문자) -> row
+export async function fetchSurveyOverview(): Promise<Map<string, SurveyOverview>> {
+  const { data, error } = await supabase().from("all_survey_overview").select("*");
+  if (error) {
+    console.error(error);
+    return new Map();
+  }
+  return new Map(data.filter((r) => r.id).map((r) => [r.id!.toLowerCase(), r]));
 }
